@@ -1,0 +1,19 @@
+name: flutter_magic_indicator
+description: Customizable Flutter tab and page indicators with animated titles, badges and circle navigators.
+version: 1.0.0
+repository: https://github.com/TooWhiteT/flutter_magic_indicator
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,25 @@
+name: flutter_magic_indicator_example
+description: Interactive Flutter gallery for flutter_magic_indicator.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_magic_indicator:
+    path: ../
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/launcher/ic_launcher.png

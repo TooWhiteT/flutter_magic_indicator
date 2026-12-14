@@ -1,0 +1,12 @@
+# 示例使用与组件包一致的类型检查、注释和格式要求。
+include: ../analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - linux/**
+    - macos/**
+    - web/**
+    - windows/**
