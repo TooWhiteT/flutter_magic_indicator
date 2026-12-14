@@ -2,23 +2,15 @@
 
 用 Flutter 的控制器、手势、布局和 Canvas 实现 [hackware1993/MagicIndicator](https://github.com/hackware1993/MagicIndicator/tree/fe22c7dc45444312bf1e8c71d1ced8e7c1aa3c9c) 的导航栏与交互示例。支持可滚动和等宽标题、角标、圆点导航与自定义绘制。
 
-根目录是可复用的 Flutter package，唯一的公开导入入口为 `package:flutter_magic_indicator/flutter_magic_indicator.dart`。`example/` 是独立的 Flutter 应用，通过 `path: ../` 使用当前源码。示例页面、图片、平台工程和真机基准都在应用内，业务项目只需依赖根包。
+[快速上手](#快速上手) · [切换样式](#切换样式) · [圆点分页](#圆点分页) · [运行示例](#运行示例) · [选择控制器](#选择控制器) · [参数与扩展点](#参数与扩展点)
 
-## 运行示例
+## 快速上手
 
-在仓库根目录执行以下命令即可打开八个交互示例。项目使用 Flutter 3.50.3、Dart 3.14.3 验证，Material 组件来自 `material_ui`。
+下面用 `DefaultTabController` 把「关注、推荐、最新」三个标题和内容页连起来。点击标题可以切页，左右滑动内容时，标题会缩放，橙色下划线会跟着移动。
 
-```sh
-cd example
-flutter pub get
-flutter run
-```
+### 1. 添加依赖
 
-菜单、源码位置和手势说明见 `example/README.md`。在 VS Code 中打开根目录，也可选择“MagicIndicator 示例”启动。原来从根目录运行应用的脚本需将工作目录切换到 `example/`。
-
-## 在另一个 Flutter 工程中使用
-
-在业务工程的 `pubspec.yaml` 中通过 Git 标签引用 `1.0.0`，然后执行 `flutter pub get`。若项目已依赖 `material_ui`，保留现有兼容版本即可。
+将下面的依赖合并到 Flutter 项目的 `pubspec.yaml`，保留已有的 `dependencies` 节点。组件从 GitHub 的 `1.0.0` 标签安装，示例使用 `material_ui` 的 Material 组件。项目要求 Dart `^3.14.3` 和 Flutter `>=3.47.0`。
 
 ```yaml
 dependencies:
@@ -31,64 +23,184 @@ dependencies:
       ref: '1.0.0'
 ```
 
-本地联调时，如果两个工程位于同一目录，可将上述 `flutter_magic_indicator` 依赖改为本地路径。
+在项目根目录执行 `flutter pub get`。
 
-```yaml
-dependencies:
-  flutter_magic_indicator:
-    path: ../flutter_magic_indicator
-```
+### 2. 运行第一个页面
 
-下面的页面可以直接放到 `MaterialApp.home`。标题数、内容页数和 `DefaultTabController.length` 必须一致。
+在新项目中，把下面的完整代码放进 `lib/main.dart`，然后执行 `flutter run`。已有 `MaterialApp` 的项目可以复用 `ChannelPage`，用 `home: const ChannelPage()` 打开它。
 
 ```dart
 import 'package:flutter_magic_indicator/flutter_magic_indicator.dart';
 import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(const MaterialApp(home: ChannelPage()));
 
 class ChannelPage extends StatelessWidget {
   const ChannelPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
-      length: 3,
+    const channels = ['关注', '推荐', '最新'];
+    const accent = Color(0xffe94220);
+
+    return DefaultTabController(
+      length: channels.length,
       child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              MagicIndicator(
-                navigator: CommonNavigator(
-                  adjustMode: true,
-                  titles: [
-                    MagicTitle('关注', transition: TitleTransition.scale),
-                    MagicTitle('推荐', transition: TitleTransition.scale),
-                    MagicTitle('最新', transition: TitleTransition.scale),
-                  ],
-                  indicator: LinePagerIndicator(
-                    mode: LineMode.wrapContent,
-                    colors: [Color(0xffe94220)],
-                    roundRadius: 1.5,
-                    startCurve: PowerCurve(1),
-                    endCurve: PowerCurve(1.6, decelerate: true),
-                  ),
-                ),
+        appBar: AppBar(
+          title: const Text('发现'),
+          bottom: MagicIndicator(
+            onSelected: (index) => debugPrint('选中了${channels[index]}'),
+            navigator: CommonNavigator(
+              adjustMode: true, // 让三个标题等分可用宽度。
+              titles: [
+                for (final name in channels)
+                  MagicTitle(name, transition: TitleTransition.scale),
+              ],
+              indicator: const LinePagerIndicator(
+                mode: LineMode.wrapContent, // 下划线与文字等宽。
+                colors: [accent],
+                roundRadius: 1.5,
+                startCurve: PowerCurve(1),
+                endCurve: PowerCurve(1.6, decelerate: true),
               ),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    Center(child: Text('关注内容')),
-                    Center(child: Text('推荐内容')),
-                    Center(child: Text('最新内容')),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
+        ),
+        body: TabBarView(
+          children: [
+            for (final name in channels) Center(child: Text('${name}内容')),
+          ],
         ),
       ),
     );
   }
 }
+```
+
+试着点击「最新」，再向右滑回「推荐」。控制台会依次打印「选中了最新」和「选中了推荐」。`MagicIndicator` 和 `TabBarView` 自动共用上层的 `DefaultTabController`，无需在 `onSelected` 中再次调用 `animateTo`。
+
+接入自己的页面时，按标题顺序替换 `TabBarView.children`，确保标题数、内容页数和 `DefaultTabController.length` 相同。若已有 `TabController`，给 `MagicIndicator` 和 `TabBarView` 都传入 `controller: tabs` 即可。
+
+## 切换样式
+
+### 可滚动标题
+
+频道较多时，把上例 `CommonNavigator` 的 `adjustMode: true` 改为 `false`，再将 `channels` 换成下面的列表。标题栏可以单独横向浏览，拖动内容区才会翻页。
+
+```dart
+const channels = ['关注', '推荐', '最新', '科技', '旅行', '摄影', '运动', '美食', '音乐'];
+```
+
+### 圆角背景和未读红点
+
+在最初的三频道示例里，用下面的代码替换整个 `navigator: CommonNavigator(...)` 参数。「最新」右上角的红点会在该页第一次被选中时消失。若只想在点击标题时消除红点，将 `BadgeDismiss.selected` 换成 `BadgeDismiss.tap`。
+
+```dart
+navigator: CommonNavigator(
+  adjustMode: true,
+  titles: [
+    for (final name in channels)
+      MagicTitle(
+        name,
+        transition: TitleTransition.simple,
+        selectedColor: accent,
+        badge: name == '最新'
+            ? const MagicBadge(
+                offset: Offset(2, -2),
+                dismiss: BadgeDismiss.selected,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox.square(dimension: 6),
+                ),
+              )
+            : null,
+      ),
+  ],
+  indicator: const WrapPagerIndicator(fillColor: Color(0xffffece6)),
+),
+```
+
+`TitleTransition.simple` 在选中时直接换色。想让颜色随着拖动逐渐变化，可以改用 `TitleTransition.color`。
+
+## 圆点分页
+
+已有 `PageView` 时，让它和 `MagicIndicator` 共用同一个 `PageController`。下面是另一份可独立运行的 `lib/main.dart`。滑动页面时圆点会变色、缩放，点击圆点也能跳页。
+
+```dart
+import 'package:flutter_magic_indicator/flutter_magic_indicator.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(const MaterialApp(home: GalleryPage()));
+
+class GalleryPage extends StatefulWidget {
+  const GalleryPage({super.key});
+
+  @override
+  State<GalleryPage> createState() => _GalleryPageState();
+}
+
+class _GalleryPageState extends State<GalleryPage> {
+  static const places = ['海边', '森林', '雪山'];
+  final pages = PageController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: PageView(
+                controller: pages,
+                children: [
+                  for (final place in places) Center(child: Text(place)),
+                ],
+              ),
+            ),
+            MagicIndicator(
+              pageController: pages,
+              navigator: ScaleCircleNavigator(
+                itemCount: places.length,
+                selectedColor: const Color(0xffe94220),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+想要空心轨道和滑动的实心点，可把 `ScaleCircleNavigator(...)` 替换为 `CircleNavigator(itemCount: places.length)`。控制器由创建它的页面在 `dispose()` 中释放。
+
+## 运行示例
+
+想先看效果，可以直接运行仓库中的八个交互示例。以下命令从仓库根目录开始，已在 Flutter 3.50.3、Dart 3.14.3 上验证。
+
+```sh
+cd example
+flutter pub get
+flutter run
+```
+
+每个页面的手势和源码位置见[示例菜单与操作说明](https://github.com/TooWhiteT/flutter_magic_indicator/blob/main/example/README.md)。也可以在 VS Code 打开仓库根目录，选择“MagicIndicator 示例”启动。
+
+`example/` 通过 `path: ../` 引用根包。业务项目和组件库在同一父目录下时，可将业务项目中 `flutter_magic_indicator` 的 Git 依赖换为本地路径进行联调。
+
+```yaml
+dependencies:
+  flutter_magic_indicator:
+    path: ../flutter_magic_indicator
 ```
 
 ## 选择控制器
@@ -101,26 +213,6 @@ class ChannelPage extends StatelessWidget {
 | 外部动画 | `animation: tabs.animation!, onTap: (i) => tabs.animateTo(i)` | 接受连续页码形式的 `ValueListenable<double>`，点击操作由外层实现。可用于其他来源的控制器。 |
 
 三种显式位置源互斥。外部创建的控制器由外部释放。更换页数时同步替换标题和内容，使用新的控制器或更新 `DefaultTabController.length`。列表作为不可变输入传入。只要显示空行，传入 `CommonNavigator(titles: [])` 即可。
-
-```dart
-// 在 State 中持有 pages，页面销毁时调用 pages.dispose()。
-final pages = PageController(initialPage: 1);
-
-Widget buildPager() => Column(
-  children: [
-    MagicIndicator(
-      pageController: pages,
-      navigator: const CircleNavigator(itemCount: 3),
-    ),
-    Expanded(
-      child: PageView(
-        controller: pages,
-        children: const [Text('一'), Text('二'), Text('三')],
-      ),
-    ),
-  ],
-);
-```
 
 ## 参数与扩展点
 
