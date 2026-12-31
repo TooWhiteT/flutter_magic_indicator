@@ -1,4 +1,20 @@
-# MagicIndicator 交互示例
+# MagicIndicator examples
+
+[中文操作说明](#启动) · [Package guide](https://github.com/TooWhiteT/flutter_magic_indicator#tab-bar)
+
+Run these commands from the repository root. The app uses the local package via `path: ../`.
+
+```sh
+cd example
+flutter pub get
+flutter run
+```
+
+The gallery has eight demos. Choose **fixed tab** to see the four styles on the package page. Tap **NOUGAT** or swipe across the page below the tabs. All four rows share one `DefaultTabController`.
+
+Choose **scrollable tab** to compare nine styles while swiping, **tab with badge view** to compare badge dismissal rules, or **custom navigator** to try page dots. The source for these examples lives in [`example/lib/demo`](https://github.com/TooWhiteT/flutter_magic_indicator/tree/main/example/lib/demo).
+
+## 交互示例
 
 这个应用通过 `pubspec.yaml` 中的 `path: ../` 引用上一级组件包。修改组件后可在这里直接验证。运行时请保留应用与组件库的相对目录结构。
 
@@ -11,6 +27,8 @@ cd example
 flutter pub get
 flutter run
 ```
+
+要体验首页动图中的效果，请打开 **fixed tab**，点击 NOUGAT 或左右滑动下方内容区，观察四行导航如何同步切换。
 
 主菜单保留原版英文名称。Android 上使用系统返回键回目录。可滚动标题与下面的内容区分别响应横向拖动，拖动内容才会翻页。
 

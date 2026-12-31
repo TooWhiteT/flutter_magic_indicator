@@ -1,11 +1,30 @@
 name: flutter_magic_indicator
-description: Customizable Flutter tab and page indicators with animated titles, badges and circle navigators.
+description: Animated Flutter tabs and page indicators for TabBarView and PageView, with scrollable titles, badges, page dots and custom painters.
 version: 1.0.0
 repository: https://github.com/TooWhiteT/flutter_magic_indicator
-publish_to: none
+issue_tracker: https://github.com/TooWhiteT/flutter_magic_indicator/issues
+
+topics:
+  - indicator
+  - tabbar
+  - pageview
+  - animation
+  - navigation
+
+screenshots:
+  - description: Four fixed tab bars show dividers, weighted titles, a sliding pill and a bouncing underline on a Xiaomi Mi 10.
+    path: screenshots/fixed.gif
+  - description: Nine scrollable tab bars follow the same page, each with a different title transition or indicator.
+    path: screenshots/scrollable.webp
+  - description: Unread counts disappear on tap while a notification dot clears when its page is selected.
+    path: screenshots/badges.webp
+  - description: Three rows of page dots scale, jump or slide as the user swipes between pages.
+    path: screenshots/circles.webp
+  - description: A custom title layout scales the active icon above each label as the page changes.
+    path: screenshots/custom.webp
 
 environment:
-  sdk: ^3.14.3
+  sdk: ^3.13.7
   flutter: ">=3.47.0"
 
 dependencies:
