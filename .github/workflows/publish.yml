@@ -1,0 +1,67 @@
+name: CI and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  # Manual runs always rehearse, even if a tag is selected.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  metadata:
+    name: Check version and preview release notes
+    if: github.repository == 'TooWhiteT/flutter_magic_indicator' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: notes
+        run: ruby .github/release-notes.rb
+
+  rehearse:
+    name: Rehearse without publishing
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'branch'
+    needs: [checks, metadata]
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+    with:
+      use-flutter: true
+      test-run: true
+
+  publish:
+    name: Publish to pub.dev
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    needs: [checks, metadata]
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+    with:
+      use-flutter: true
+
+  release:
+    name: Create GitHub Release
+    needs: [metadata, publish]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the matching changelog entry for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ fromJSON(needs.metadata.outputs.notes) }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "flutter_magic_indicator $GITHUB_REF_NAME" --notes "$NOTES"
